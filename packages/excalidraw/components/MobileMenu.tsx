@@ -36,6 +36,10 @@ type MobileMenuProps = {
     isMobile: boolean,
     appState: UIAppState,
   ) => JSX.Element | null;
+  renderBreadcrumbs?: (
+    isMobile: boolean,
+    appState: UIAppState,
+  ) => JSX.Element | null;
   renderSidebars: () => JSX.Element | null;
   renderWelcomeScreen: boolean;
   defaultUIEnabled: boolean;
@@ -50,6 +54,7 @@ export const MobileMenu = ({
   setAppState,
   renderTopLeftUI,
   renderTopRightUI,
+  renderBreadcrumbs,
   renderSidebars,
   renderWelcomeScreen,
   defaultUIEnabled,
@@ -96,6 +101,7 @@ export const MobileMenu = ({
       <div className="excalidraw-ui-top-left">
         {renderTopLeftUI?.(true, appState)}
         <MainMenuTunnel.Out />
+        {renderBreadcrumbs?.(true, appState)}
       </div>
     );
 

@@ -85,6 +85,8 @@ interface LayerUIProps {
   langCode: Language["code"];
   renderTopLeftUI?: ExcalidrawProps["renderTopLeftUI"];
   renderTopRightUI?: ExcalidrawProps["renderTopRightUI"];
+  renderBreadcrumbs?: ExcalidrawProps["renderBreadcrumbs"];
+  topIslandCustomElements?: ExcalidrawProps["topIslandCustomElements"];
   renderCustomStats?: ExcalidrawProps["renderCustomStats"];
   UIOptions: AppProps["UIOptions"];
   onExportImage: AppClassProperties["onExportImage"];
@@ -146,6 +148,8 @@ const LayerUI = ({
   showExitZenModeBtn,
   renderTopLeftUI,
   renderTopRightUI,
+  renderBreadcrumbs,
+  topIslandCustomElements,
   renderCustomStats,
   UIOptions,
   onExportImage,
@@ -304,7 +308,13 @@ const LayerUI = ({
             gap={spacing.menuTopGap}
             className={clsx("App-menu_top__left")}
           >
-            {renderCanvasActions()}
+            <Stack.Row gap={1}>
+              {renderCanvasActions()}
+              {renderBreadcrumbs?.(
+                editorInterface.formFactor === "phone",
+                appState,
+              )}
+            </Stack.Row>
             {defaultUIEnabled && (
               <div
                 className={clsx("selected-shape-actions-container", {
@@ -358,6 +368,7 @@ const LayerUI = ({
                           onPenModeToggle={onPenModeToggle}
                           onLockToggle={onLockToggle}
                           heading={heading}
+                          topIslandCustomElements={topIslandCustomElements}
                         />
                         {isCollaborating && (
                           <Island
@@ -591,6 +602,7 @@ const LayerUI = ({
           onPenModeToggle={onPenModeToggle}
           renderTopLeftUI={renderTopLeftUI}
           renderTopRightUI={renderTopRightUI}
+          renderBreadcrumbs={renderBreadcrumbs}
           renderSidebars={renderSidebars}
           renderWelcomeScreen={renderWelcomeScreen}
           defaultUIEnabled={defaultUIEnabled}

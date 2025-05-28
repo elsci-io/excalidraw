@@ -80,6 +80,8 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     onPointerUpdate,
     renderTopLeftUI,
     renderTopRightUI,
+    renderBreadcrumbs,
+    topIslandCustomElements,
     langCode = defaultLang.code,
     viewModeEnabled,
     interaction,
@@ -216,6 +218,8 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           onPointerUpdate={onPointerUpdate}
           renderTopLeftUI={renderTopLeftUI}
           renderTopRightUI={renderTopRightUI}
+          renderBreadcrumbs={renderBreadcrumbs}
+          topIslandCustomElements={topIslandCustomElements}
           langCode={langCode}
           viewModeEnabled={viewModeEnabled}
           interaction={interaction}
