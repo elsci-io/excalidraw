@@ -2343,7 +2343,8 @@ class App extends React.Component<AppProps, AppState> {
 
   public render() {
     const selectedElements = this.scene.getSelectedElements(this.state);
-    const { renderTopRightUI, renderTopLeftUI, renderCustomStats } = this.props;
+    const { renderTopRightUI, renderTopLeftUI, renderCustomStats,
+      renderBreadcrumbs, topIslandCustomElements } = this.props;
 
     const {
       elementsMap: renderableElementsMap,
@@ -2489,6 +2490,8 @@ class App extends React.Component<AppProps, AppState> {
                             langCode={getLanguage().code}
                             renderTopLeftUI={renderTopLeftUI}
                             renderTopRightUI={renderTopRightUI}
+                            renderBreadcrumbs={renderBreadcrumbs}
+                            topIslandCustomElements={topIslandCustomElements}
                             renderCustomStats={renderCustomStats}
                             showExitZenModeBtn={
                               typeof this.props?.zenModeEnabled ===

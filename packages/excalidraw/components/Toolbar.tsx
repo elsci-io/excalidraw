@@ -48,6 +48,7 @@ import type {
   AppClassProperties,
   AppProps,
   AppState,
+  ExcalidrawProps,
   UIAppState,
 } from "../types";
 
@@ -228,6 +229,7 @@ export const Toolbar = ({
   onPenModeToggle,
   onLockToggle,
   heading,
+  topIslandCustomElements,
 }: {
   app: AppClassProperties;
   appState: UIAppState;
@@ -236,6 +238,7 @@ export const Toolbar = ({
   onPenModeToggle: AppClassProperties["togglePenMode"];
   onLockToggle: () => void;
   heading: React.ReactNode;
+  topIslandCustomElements?: ExcalidrawProps["topIslandCustomElements"];
 }) => {
   const editorInterface = useEditorInterface();
   const isCompactStylesPanel = useStylesPanelMode() === "compact";
@@ -320,6 +323,10 @@ export const Toolbar = ({
           setAppState={setAppState}
           UIOptions={UIOptions}
         />
+        {topIslandCustomElements?.(
+          editorInterface.formFactor === "phone",
+          appState,
+        )}
       </Stack.Row>
     </Island>
   );
