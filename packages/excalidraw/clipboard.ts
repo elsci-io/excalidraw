@@ -57,8 +57,8 @@ export interface ClipboardData {
 type AllowedPasteMimeTypes = typeof ALLOWED_PASTE_MIME_TYPES[number];
 
 type ParsedClipboardEventTextData =
-  | { type: "text"; value: string, rawValue: string }
-  | { type: "mixedContent"; value: PastedMixedContent, rawValue: string };
+  | { type: "text"; value: string; rawValue: string }
+  | { type: "mixedContent"; value: PastedMixedContent; rawValue: string };
 
 export const probablySupportsClipboardReadText =
   "clipboard" in navigator && "readText" in navigator.clipboard;
@@ -141,12 +141,14 @@ export const createPasteEvent = ({
   return event;
 };
 
-export const serializeAsClipboardJSON = ({
+export const serializeAsClipboardJSON = async ({
   elements,
   files,
+  transformCopiedFiles,
 }: {
   elements: readonly NonDeletedExcalidrawElement[];
   files: BinaryFiles | null;
+  transformCopiedFiles?: (file: BinaryFiles | null) => Promise<BinaryFiles>;
 }) => {
   const elementsMap = arrayToMap(elements);
   const framesToCopy = new Set<ExcalidrawFrameLikeElement>(
@@ -154,7 +156,7 @@ export const serializeAsClipboardJSON = ({
   );
   let foundFile = false;
 
-  const _files = elements.reduce((acc, element) => {
+  let _files = elements.reduce((acc, element) => {
     if (isInitializedImageElement(element)) {
       foundFile = true;
       if (files && files[element.fileId]) {
@@ -169,6 +171,8 @@ export const serializeAsClipboardJSON = ({
       "copyToClipboard: attempting to file element(s) without providing associated `files` object.",
     );
   }
+
+  _files = transformCopiedFiles ? await transformCopiedFiles(_files) : _files;
 
   // select bound text elements when copying
   const contents: ElementsClipboard = {
@@ -198,8 +202,13 @@ export const copyToClipboard = async (
   files: BinaryFiles | null,
   /** supply if available to make the operation more certain to succeed */
   clipboardEvent?: ClipboardEvent | null,
+  transformCopiedFiles?: (file: BinaryFiles | null) => Promise<BinaryFiles>,
 ) => {
-  const json = serializeAsClipboardJSON({ elements, files });
+  const json = await serializeAsClipboardJSON({
+    elements,
+    files,
+    transformCopiedFiles,
+  });
 
   await copyTextToSystemClipboard(
     {
@@ -556,7 +565,7 @@ export const parseClipboard = async (
     }
   } catch {}
 
-  return { text: parsedEventData.value,  rawValue: parsedEventData.rawValue};
+  return { text: parsedEventData.value, rawValue: parsedEventData.rawValue };
 };
 
 export const copyBlobToClipboardAsPng = async (blob: Blob | Promise<Blob>) => {

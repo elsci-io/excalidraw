@@ -70,7 +70,6 @@ export const serializeAsJSON = (
         : // will be stripped from JSON
           undefined,
   };
-
   return JSON.stringify(data, null, 2);
 };
 
@@ -78,17 +77,29 @@ export const saveAsJSON = async ({
   data,
   filename,
   fileHandle,
+  transformCopiedFiles,
 }: {
   data: MaybePromise<JSONExportData>;
   filename: string;
   fileHandle: AppState["fileHandle"];
+  transformCopiedFiles?: (file: BinaryFiles) => Promise<BinaryFiles>;
 }) => {
-  const blob = Promise.resolve(data).then(({ elements, appState, files }) => {
-    const serialized = serializeAsJSON(elements, appState, files, "local");
-    return new Blob([serialized], {
-      type: MIME_TYPES.excalidraw,
-    });
-  });
+  const blob = Promise.resolve(data).then(
+    async ({ elements, appState, files }) => {
+      const modifiedFiles = transformCopiedFiles
+        ? await transformCopiedFiles(files)
+        : files;
+      const serialized = serializeAsJSON(
+        elements,
+        appState,
+        modifiedFiles,
+        "local",
+      );
+      return new Blob([serialized], {
+        type: MIME_TYPES.excalidraw,
+      });
+    },
+  );
 
   const savedFileHandle = await fileSave(blob, {
     name: filename,
