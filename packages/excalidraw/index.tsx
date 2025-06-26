@@ -81,6 +81,8 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
     renderTopLeftUI,
     renderTopRightUI,
     renderBreadcrumbs,
+    transformCopiedFiles,
+    onImagePaste,
     topIslandCustomElements,
     langCode = defaultLang.code,
     viewModeEnabled,
@@ -219,6 +221,8 @@ const ExcalidrawBase = (props: ExcalidrawProps) => {
           renderTopLeftUI={renderTopLeftUI}
           renderTopRightUI={renderTopRightUI}
           renderBreadcrumbs={renderBreadcrumbs}
+          transformCopiedFiles={transformCopiedFiles}
+          onImagePaste={onImagePaste}
           topIslandCustomElements={topIslandCustomElements}
           langCode={langCode}
           viewModeEnabled={viewModeEnabled}

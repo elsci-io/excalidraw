@@ -285,6 +285,7 @@ export const actionSaveToActiveFile = register({
             data: exportedDataPromise,
             filename,
             fileHandle: previousFileHandle,
+            transformCopiedFiles: app.props.transformCopiedFiles,
           });
 
       return {
@@ -345,6 +346,7 @@ export const actionSaveFileToDisk = register({
         data: exportedDataPromise,
         filename: app.getName(),
         fileHandle: null,
+        transformCopiedFiles: app.props.transformCopiedFiles,
       });
 
       return {

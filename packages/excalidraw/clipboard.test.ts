@@ -44,7 +44,10 @@ describe("parseClipboard()", () => {
   it("should parse valid excalidraw JSON if inside text/plain", async () => {
     const rect = API.createElement({ type: "rectangle" });
 
-    const json = serializeAsClipboardJSON({ elements: [rect], files: null });
+    const json = await serializeAsClipboardJSON({
+      elements: [rect],
+      files: null,
+    });
     const clipboardData = await parseClipboard(
       await parseDataTransferEvent(
         createPasteEvent({
@@ -63,7 +66,7 @@ describe("parseClipboard()", () => {
     let json;
     let clipboardData;
     // -------------------------------------------------------------------------
-    json = serializeAsClipboardJSON({ elements: [rect], files: null });
+    json = await serializeAsClipboardJSON({ elements: [rect], files: null });
     clipboardData = await parseClipboard(
       await parseDataTransferEvent(
         createPasteEvent({
@@ -75,7 +78,7 @@ describe("parseClipboard()", () => {
     );
     expect(clipboardData.elements).toEqual([rect]);
     // -------------------------------------------------------------------------
-    json = serializeAsClipboardJSON({ elements: [rect], files: null });
+    json = await serializeAsClipboardJSON({ elements: [rect], files: null });
     clipboardData = await parseClipboard(
       await parseDataTransferEvent(
         createPasteEvent({
