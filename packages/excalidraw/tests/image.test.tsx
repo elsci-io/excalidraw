@@ -9,7 +9,7 @@ import { createPasteEvent } from "../clipboard";
 
 import { API } from "./helpers/api";
 import { mockMultipleHTMLImageElements } from "./helpers/mocks";
-import { UI } from "./helpers/ui";
+import { Keyboard, UI } from "./helpers/ui";
 import { GlobalTestState, render, waitFor } from "./test-utils";
 import {
   DEER_IMAGE_DIMENSIONS,
@@ -17,7 +17,7 @@ import {
 } from "./fixtures/constants";
 import { INITIALIZED_IMAGE_PROPS } from "./helpers/constants";
 
-import type { ExcalidrawProps } from "../types";
+import type { DataURL, ExcalidrawProps } from "../types";
 
 const { h } = window;
 
@@ -134,6 +134,42 @@ describe("image insertion", () => {
     UI.clickExtraTool("image");
 
     await assert();
+  });
+
+  it("should show every image as soon as it's initialized, without waiting for the others", async () => {
+    // the host uploads the files, and the uploads finish at different times
+    const uploads = new Map<string, (dataURL: DataURL) => void>();
+    // the images are loaded in the order the uploads finish: smiley first
+    await setupImageTest([SMILEY_IMAGE_DIMENSIONS, DEER_IMAGE_DIMENSIONS], {
+      onImagePaste: (file: File) => {
+        const { promise, resolve } = Promise.withResolvers<DataURL>();
+        uploads.set(file.name, resolve);
+        return promise;
+      },
+    });
+    const deer = await API.loadFile("./fixtures/deer.png");
+    const smiley = await API.loadFile("./fixtures/smiley.png");
+    await API.drop([deer, smiley].map((file) => ({ kind: "file", file })));
+    await waitFor(() => expect(uploads.size).toBe(2));
+
+    uploads.get(smiley.name)!(await blobModule.getDataURL(smiley));
+
+    await waitFor(() => {
+      expect(h.elements).toEqual([
+        expect.objectContaining({ type: "image", fileId: null }),
+        expect.objectContaining({
+          ...INITIALIZED_IMAGE_PROPS,
+          ...SMILEY_IMAGE_DIMENSIONS,
+        }),
+      ]);
+    });
+
+    uploads.get(deer.name)!(await blobModule.getDataURL(deer));
+    await assert();
+    // the images appeared one by one, but it's still one insertion for the history
+    await waitFor(() => expect(API.getUndoStack().length).toBe(1));
+    Keyboard.undo();
+    expect(h.elements.every((el) => el.isDeleted)).toBe(true);
   });
 
   it("passes host-configured max image dimensions to the resize helper", async () => {

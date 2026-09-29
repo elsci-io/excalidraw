@@ -10783,47 +10783,74 @@ class App extends React.Component<AppProps, AppState> {
     );
     this.insertNewElements(placeholders);
 
-    // Create, position, insert and select initialized (replacing placeholders)
-    const initialized = await Promise.all(
+    // the images (or still placeholders) that weren't deleted
+    const getImages = (elementsMap: Map<string, ExcalidrawElement>) =>
+      placeholders
+        .map((placeholder) => elementsMap.get(placeholder.id))
+        .filter(
+          (el): el is ExcalidrawImageElement =>
+            !!el && isImageElement(el) && !el.isDeleted,
+        );
+
+    // Replaces a placeholder with its initialized (or deleted) element, and re-positions
+    // the images on the grid, since their sizes change once they're initialized
+    const replacePlaceholder = (replacement: ExcalidrawImageElement) => {
+      const elements = this.scene
+        .getElementsIncludingDeleted()
+        .map((el) => (el.id === replacement.id ? replacement : el));
+      const positionedMap = arrayToMap(
+        positionElementsOnGrid(
+          getImages(arrayToMap(elements)),
+          sceneX,
+          sceneY,
+          gridPadding,
+        ),
+      );
+      return elements.map((el) => positionedMap.get(el.id) ?? el);
+    };
+
+    // Replace every placeholder as soon as its image is initialized, not once all of them are:
+    // initialization may take long (e.g. the host uploads the file in `onImagePaste`), and the
+    // images that are ready should be shown meanwhile.
+    await Promise.all(
       placeholders.map(async (placeholder, i) => {
+        let element: ExcalidrawImageElement;
         try {
-          return await this.initializeImage(
+          element = await this.initializeImage(
             placeholder,
             await normalizeFile(imageFiles[i]),
           );
-        } catch (error: any) {
+        } catch (error: unknown) {
           this.setState({
-            errorMessage: error.message || t("errors.imageInsertError"),
+            errorMessage:
+              (error instanceof Error && error.message) ||
+              t("errors.imageInsertError"),
           });
-          return newElementWith(placeholder as ExcalidrawImageElement, {
-            isDeleted: true,
-          });
+          element = newElementWith(
+            (this.scene.getElement(placeholder.id) ??
+              placeholder) as ExcalidrawImageElement,
+            { isDeleted: true },
+          );
         }
+        this.updateScene({
+          elements: replacePlaceholder(element),
+          captureUpdate: CaptureUpdateAction.EVENTUALLY,
+        });
       }),
     );
-    const initializedMap = arrayToMap(initialized);
 
-    const positioned = positionElementsOnGrid(
-      initialized.filter((el) => !el.isDeleted),
-      sceneX,
-      sceneY,
-      gridPadding,
-    );
-    const positionedMap = arrayToMap(positioned);
-
-    const nextElements = this.scene
-      .getElementsIncludingDeleted()
-      .map((el) => positionedMap.get(el.id) ?? initializedMap.get(el.id) ?? el);
-
+    // Select the inserted images. The whole insertion is captured into the history in one go:
+    // capturing compares against the last captured snapshot, which the intermediate updates
+    // above didn't touch (unlike `captureUpdate`, which only sees the difference with the current scene)
+    const inserted = getImages(this.scene.getElementsMapIncludingDeleted());
+    this.store.scheduleCapture();
     this.updateScene({
       appState: {
         selectedElementIds: makeNextSelectedElementIds(
-          Object.fromEntries(positioned.map((el) => [el.id, true])),
+          Object.fromEntries(inserted.map((el) => [el.id, true])),
           this.state,
         ),
       },
-      elements: nextElements,
-      captureUpdate: CaptureUpdateAction.IMMEDIATELY,
     });
 
     this.setState({}, () => {
